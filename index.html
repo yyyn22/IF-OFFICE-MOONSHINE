@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IF OFFICE | MOONSHINE</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Noto+Serif+TC:wght@300;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+  :root {
+    --if-blue: #003399; 
+    --if-blue-dark: #002266;
+    --magic-glow: rgba(0, 51, 153, 0.4);
+    --white: #ffffff;
+    --bg-light: #f0f2f5;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background-color: var(--bg-light);
+    background-image: radial-gradient(circle, #ffffff 1px, transparent 1px);
+    background-size: 50px 50px;
+    font-family: 'Noto Serif TC', serif;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  /* 標題樣式 */
+  .brand-header {
+    margin-bottom: 50px;
+    text-align: center;
+  }
+  .brand-title {
+    font-family: 'Cinzel', serif;
+    font-size: 2.5rem;
+    color: var(--if-blue);
+    letter-spacing: 0.2em;
+    margin: 0;
+  }
+  .brand-subtitle {
+    font-size: 0.8rem;
+    letter-spacing: 0.5em;
+    color: var(--if-blue);
+    opacity: 0.7;
+    margin-top: 5px;
+  }
+
+  /* --- 手牌傘狀區域 --- */
+  .hand-area {
+    position: relative;
+    width: 600px;
+    height: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .card-wrapper {
+    position: absolute;
+    width: 220px; /* 稍微調寬一點以符合橫式圖片比例 */
+    height: 340px;
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+    cursor: pointer;
+    perspective: 1000px;
+    bottom: 50px;
+  }
+
+  .card-wrapper--1 { transform: translateX(-160px) rotate(-15deg); }
+  .card-wrapper--2 { transform: translateX(0) rotate(0deg) translateY(-20px); }
+  .card-wrapper--3 { transform: translateX(160px) rotate(15deg); }
+
+  .card-wrapper:hover {
+    transform: translateY(-40px) scale(1.05) !important;
+    z-index: 10;
+  }
+
+  .card-wrapper.is-selected {
+    transform: translate(0, -20px) scale(1.2) rotate(0deg) !important;
+    z-index: 100;
+  }
+
+  .hand-area.has-selection .card-wrapper:not(.is-selected) {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(100px) scale(0.5);
+  }
+
+  /* --- 卡片本體 --- */
+  .card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .card.is-flipped { transform: rotateY(180deg); }
+
+  .card__face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    overflow: hidden; /* 確保內容不超出圓角 */
+  }
+
+  /* 正面：寶藍色底 */
+  .card__face--front {
+    background: var(--if-blue);
+    border: 2px solid rgba(255,255,255,0.2);
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .card__face--front::after {
+    content: "IF";
+    font-family: 'Cinzel', serif;
+    font-size: 3.5rem;
+    color: white;
+    opacity: 0.9;
+    letter-spacing: 0.1em;
+  }
+
+  /* 背面：白底 */
+  .card__face--back {
+    background: white;
+    transform: rotateY(180deg);
+    padding: 15px;
+    box-sizing: border-box;
+    text-align: center;
+    justify-content: flex-start; /* 讓內容由上往下排 */
+    border: 1px solid #eee;
+  }
+
+  /* 【優化】背面圖片樣式：橫式長方形 */
+  .back-image {
+    width: 100%;
+    height: 120px; /* 固定高度，寬度填滿 */
+    border-radius: 12px;
+    object-fit: cover;
+    margin-bottom: 20px;
+    margin-top: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+
+  .card-info-container {
+    padding: 0 5px;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--if-blue-dark);
+    margin-bottom: 12px;
+    letter-spacing: 0.05em;
+  }
+
+  .card-desc {
+    font-size: 0.85rem;
+    color: #666;
+    line-height: 1.6;
+    text-align: justify; /* 模擬內文排版質感 */
+  }
+
+  /* --- RESTART 按鈕 --- */
+  .controls { margin-top: 30px; }
+
+  .btn-restart {
+    padding: 12px 50px;
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid var(--if-blue);
+    color: var(--if-blue);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  @keyframes breathe {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); box-shadow: 0 0 20px var(--magic-glow); }
+    100% { transform: scale(1); }
+  }
+
+  .btn-restart:hover {
+    background: rgba(255, 255, 255, 0.8);
+    animation: breathe 1.5s infinite ease-in-out;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="brand-header">
+  <h1 class="brand-title">IF OFFICE</h1>
+  <div class="brand-subtitle">DESIGN & PLANNING</div>
+</div>
+
+<div class="hand-area" id="handArea">
+  <div class="card-wrapper card-wrapper--1" onclick="drawCard(this)">
+    <div class="card"><div class="card__face card__face--front"></div><div class="card__face card__face--back"></div></div>
+  </div>
+  <div class="card-wrapper card-wrapper--2" onclick="drawCard(this)">
+    <div class="card"><div class="card__face card__face--front"></div><div class="card__face card__face--back"></div></div>
+  </div>
+  <div class="card-wrapper card-wrapper--3" onclick="drawCard(this)">
+    <div class="card"><div class="card__face card__face--front"></div><div class="card__face card__face--back"></div></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn-restart" onclick="resetGame()">RESTART</button>
+</div>
+
+<script>
+  // 12 組隨機內容數據（使用橫式比例較好的圖片）
+  const cardPool = [
+    { 
+    img: "https://i.postimg.cc/0QM3XfMn/行政院通勤月票_2.jpg", 
+    title: "TPASS 通勤月票", 
+    desc: "以圓圈象徵路網連結，為通勤族打造簡約、高辨識度的交通整合識別系統。" 
+  },
+  { 
+    img: "https://i.postimg.cc/rm56FjVG/71876057-2432118573542188-5975347566655569920-n.png", 
+    title: "繼光香香雞", 
+    desc: "老字號品牌的華麗轉身。透過鮮明的黃紅配色與活潑的插畫，將傳統炸雞提升為具備國際競爭力的連鎖品牌指標。" 
+  },
+   { 
+      img: "https://i.postimg.cc/TYV8XC7X/DRAFT_LAND_3.jpg", 
+    title: "DRAFT LAND", 
+    desc: "極簡卻充滿力度的字體設計，精準傳達『汲飲式雞尾酒』的實驗室風格，定義了當代亞洲酒吧的潮流美學。" 
+  },
+   { 
+        img: "https://i.postimg.cc/4dP55Hwj/1767348827458.jpg", 
+    title: "vacanza", 
+    desc: "以『飾品是生活的假期』為核心，打造精緻、輕盈且具時尚感的視覺語彙，提升飾品選物品牌的質感等級。" 
+  },
+   { 
+        img: "https://i.postimg.cc/J4WgKj1b/嘉義市城市形象識別_3.jpg", 
+    title: "嘉義市城市形象識別", 
+    desc: "挖掘城市深度 DNA。以經典字型結構融合城市符號，為全台最迷你的城市打造最具當代感的地方品牌印象。" 
+  },
+   { 
+        img: "https://i.postimg.cc/DyTvsWHp/馬祖國際藝術島_1.jpg", 
+    title: "馬祖國際藝術島", 
+    desc: "將島嶼的風、海與記憶轉化為流動的線條，以設計力縫合自然與藝術，向世界展示馬祖深厚的文化底蘊。" 
+  },
+   { 
+        img: "https://i.postimg.cc/FKKw3m9H/康軒國小教科書_1.jpg", 
+    title: "康軒國小教科書", 
+    desc: "美感教育從課本開始。透過資訊圖表的優化與溫潤的插畫風格，讓學童的學習過程轉化為一場視覺饗宴。" 
+  },
+     { 
+        img: "https://i.postimg.cc/3R46fB4p/永心鳳茶.jpg", 
+    title: "永心鳳茶", 
+    desc: "完美揉合台灣傳統茶文化與現代摩登美學，從識別到包裝，讓喝茶成為一種優雅且時髦的當代生活儀式。" 
+  },
+   { 
+        img: "https://i.postimg.cc/vZbJ8fkR/TAIWAN_PAVILION_1.jpg", 
+    title: "TAIWAN PAVILION", 
+    desc: "以宏觀視角梳理台灣文化脈絡，在展覽視覺中建構專屬台灣的色彩與構圖力度。" 
+  },
+     { 
+        img: "https://i.postimg.cc/R002K9Mv/鄭問故宮大展.jpg", 
+    title: "鄭問故宮大展", 
+    desc: "向一代宗師致敬。以雄渾的筆觸與磅礡的版面設計，精準捕捉鄭問老師作品中驚人的藝術張力與俠義精神。" 
+  },
+       { 
+        img: "https://i.postimg.cc/65NSzC9Y/全家便利商店4.jpg", 
+    title: "全家 麵包包裝", 
+    desc: "打破超商包裝廉價感。透過明亮的色區劃分與透明可見的構圖設計，提升產品的美味連結度與架上吸引力。" 
+  },
+       { 
+        img: "https://i.postimg.cc/PrQtMXkN/全家便利商店_1.jpg", 
+    title: "Let’s Café", 
+    desc: "以極致深藍定義咖啡品質，讓便利商店咖啡不再只是平價替代品，而是具備生活儀式感的高品質象徵。" 
+  },
+  // ...依此類推
+];
+
+  let canDraw = true;
+
+  function drawCard(wrapper) {
+    if (!canDraw || wrapper.classList.contains('is-selected')) return;
+    canDraw = false;
+
+    const handArea = document.getElementById('handArea');
+    const card = wrapper.querySelector('.card');
+    const backFace = wrapper.querySelector('.card__face--back');
+
+    const data = cardPool[Math.floor(Math.random() * cardPool.length)];
+    
+    backFace.innerHTML = `
+      <img src="${data.img}" class="back-image" alt="${data.title}">
+      <div class="card-info-container">
+        <div class="card-title">${data.title}</div>
+        <div class="card-desc">${data.desc}</div>
+      </div>
+    `;
+
+    handArea.classList.add('has-selection');
+    wrapper.classList.add('is-selected');
+
+    setTimeout(() => {
+      card.classList.add('is-flipped');
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ['#003399', '#ffffff', '#ffd700']
+      });
+    }, 600);
+  }
+
+  function resetGame() {
+    const handArea = document.getElementById('handArea');
+    const wrappers = document.querySelectorAll('.card-wrapper');
+    const cards = document.querySelectorAll('.card');
+
+    cards.forEach(c => c.classList.remove('is-flipped'));
+    
+    setTimeout(() => {
+      wrappers.forEach(w => w.classList.remove('is-selected'));
+      handArea.classList.remove('has-selection');
+      canDraw = true;
+    }, 400);
+  }
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
